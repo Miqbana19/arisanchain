@@ -11,6 +11,8 @@ to this round's recipient automatically — no one ever holds the group's money.
 If a round stalls past its deadline, members who already paid can reclaim
 their deposit, so funds are never stuck.
 
+![ArisanChain live state from Soroban RPC](app/screenshot.png)
+
 ## How it works
 
 1. `initialize(token, amount, members, round_secs)` — create a circle with a
@@ -57,8 +59,8 @@ stellar contract invoke --id <CONTRACT_ID> --source <identity> --network testnet
 
 ## Tests
 
-`cargo test --release` — full rotation payout and stalled-round refund are
-covered in `contracts/arisanchain/src/lib.rs`.
+`cargo test --release` — 3 tests: full rotation payout + stalled-round refund,
+double-deposit rejection, and non-member rejection.
 
 ## Honest boundaries
 

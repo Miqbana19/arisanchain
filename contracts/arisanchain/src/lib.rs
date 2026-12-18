@@ -220,4 +220,42 @@ mod test {
         assert_eq!((round, paid, n, amount), (1, 0, 3, 100));
         assert_eq!(next, Some(b));
     }
+
+    #[test]
+    fn double_deposit_rejected() {
+        let env = Env::default();
+        env.mock_all_auths();
+        let admin = Address::generate(&env);
+        let token = env.register_stellar_asset_contract_v2(admin).address();
+        let sac = StellarAssetClient::new(&env, &token);
+        let a = Address::generate(&env);
+        let b = Address::generate(&env);
+        sac.mint(&a, &1_000);
+        sac.mint(&b, &1_000);
+        let cid = env.register_contract(None, ArisanChain);
+        let client = ArisanChainClient::new(&env, &cid);
+        client.initialize(&token, &100, &Vec::from_array(&env, [a.clone(), b]), &3600);
+        assert_eq!(client.deposit(&a), None);
+        assert_eq!(client.try_deposit(&a), Err(Ok(Error::AlreadyPaid)));
+    }
+
+    #[test]
+    fn non_member_rejected() {
+        let env = Env::default();
+        env.mock_all_auths();
+        let admin = Address::generate(&env);
+        let token = env.register_stellar_asset_contract_v2(admin).address();
+        let sac = StellarAssetClient::new(&env, &token);
+        let a = Address::generate(&env);
+        let b = Address::generate(&env);
+        let outsider = Address::generate(&env);
+        sac.mint(&outsider, &1_000);
+        let cid = env.register_contract(None, ArisanChain);
+        let client = ArisanChainClient::new(&env, &cid);
+        client.initialize(&token, &100, &Vec::from_array(&env, [a, b]), &3600);
+        assert_eq!(
+            client.try_deposit(&outsider),
+            Err(Ok(Error::NotMember))
+        );
+    }
 }

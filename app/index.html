@@ -1,16 +1,43 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ArisanChain — Arisan Tanpa Bendahara</title>
-<style>body{font-family:system-ui;max-width:640px;margin:40px auto;padding:0 16px;background:#0b1020;color:#eef} .card{background:#161d38;border-radius:16px;padding:24px} button{background:#7c5cff;color:#fff;border:0;padding:12px 20px;border-radius:10px;cursor:pointer} code{word-break:break-all;color:#9fd}</style></head>
+<style>body{font-family:system-ui;max-width:640px;margin:40px auto;padding:0 16px;background:#0b1020;color:#eef}.card{background:#161d38;border-radius:16px;padding:24px}button{background:#7c5cff;color:#fff;border:0;padding:12px 20px;border-radius:10px;cursor:pointer}code{word-break:break-all;color:#9fd}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.stat{background:#0b1020;border-radius:12px;padding:14px}.stat b{display:block;font-size:24px}.stat span{color:#aab;font-size:13px}a{color:#9fd}</style></head>
 <body><div class="card"><h1>ArisanChain</h1>
 <p>Arisan tanpa bendahara. Semua member setor jumlah yang sama ke kontrak Soroban; begitu member terakhir bayar, pot langsung cair ke giliran berikutnya. Ronde macet lewat deadline? Yang sudah bayar bisa tarik kembali depositnya.</p>
 <p>Kontrak testnet:<br><code>CAYRIAZHVFV3YAJCTF3BQ5JLFEAR2J4INTLE3N2PURMRLTEKRAJ6SBLY</code></p>
-<button onclick="load()">Lihat status lingkaran</button>
-<pre id="out">…</pre></div>
+<button onclick="load()">Muat status live dari Soroban RPC</button>
+<div class="grid">
+<div class="stat"><span>Ronde</span><b id="round">…</b></div>
+<div class="stat"><span>Sudah setor</span><b id="paid">…</b></div>
+<div class="stat"><span>Setoran per member</span><b id="amount">…</b></div>
+<div class="stat"><span>Pot ronde ini</span><b id="pot">…</b></div>
+</div>
+<p>Giliran menerima pot:<br><code id="next">…</code></p>
+<p id="out">Memuat state() live dari Soroban testnet RPC…</p>
+<p><a href="https://stellar.expert/explorer/testnet/contract/CAYRIAZHVFV3YAJCTF3BQ5JLFEAR2J4INTLE3N2PURMRLTEKRAJ6SBLY" target="_blank">Bukti on-chain di stellar.expert</a></p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/stellar-sdk/12.3.0/stellar-sdk.min.js"></script>
 <script>
+const CONTRACT='CAYRIAZHVFV3YAJCTF3BQ5JLFEAR2J4INTLE3N2PURMRLTEKRAJ6SBLY';
 async function load(){
-  const out=document.getElementById('out'); out.textContent='Memuat dari Soroban RPC…';
-  // Read-only state via stellar lab / RPC simulate is done by scripts/demo.sh;
-  // this page links the live contract for verification.
-  out.innerHTML='Buka bukti on-chain: <a style="color:#9fd" href="https://stellar.expert/explorer/testnet/contract/CAYRIAZHVFV3YAJCTF3BQ5JLFEAR2J4INTLE3N2PURMRLTEKRAJ6SBLY" target="_blank">stellar.expert</a>';
+  const out=document.getElementById('out');
+  out.textContent='Memuat state() live dari Soroban testnet RPC…';
+  try{
+    const S=window.StellarSdk;
+    const server=new S.SorobanRpc.Server('https://soroban-testnet.stellar.org');
+    const source=new S.Account(S.Keypair.random().publicKey(),'0');
+    const tx=new S.TransactionBuilder(source,{fee:'100',networkPassphrase:S.Networks.TESTNET})
+      .addOperation(new S.Contract(CONTRACT).call('state')).setTimeout(30).build();
+    const sim=await server.simulateTransaction(tx);
+    if(!sim.result) throw new Error(sim.error||'simulate gagal');
+    const [round,paid,members,amount,next]=S.scValToNative(sim.result.retval);
+    const xlm=Number(amount)/1e7;
+    document.getElementById('round').textContent=round;
+    document.getElementById('paid').textContent=paid+' / '+members+' member';
+    document.getElementById('amount').textContent=xlm+' XLM';
+    document.getElementById('pot').textContent=(xlm*members)+' XLM';
+    document.getElementById('next').textContent=next||'—';
+    out.textContent='Live dari Soroban RPC, ledger '+sim.latestLedger+'. Ronde '+round+': '+paid+' dari '+members+' member sudah setor.';
+  }catch(e){ out.textContent='Gagal memuat RPC: '+e.message; }
 }
+load();
 </script></body></html>
