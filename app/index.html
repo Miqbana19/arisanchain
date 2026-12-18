@@ -1,0 +1,16 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ArisanChain — Arisan Tanpa Bendahara</title>
+<style>body{font-family:system-ui;max-width:640px;margin:40px auto;padding:0 16px;background:#0b1020;color:#eef} .card{background:#161d38;border-radius:16px;padding:24px} button{background:#7c5cff;color:#fff;border:0;padding:12px 20px;border-radius:10px;cursor:pointer} code{word-break:break-all;color:#9fd}</style></head>
+<body><div class="card"><h1>ArisanChain</h1>
+<p>Arisan tanpa bendahara. Semua member setor jumlah yang sama ke kontrak Soroban; begitu member terakhir bayar, pot langsung cair ke giliran berikutnya. Ronde macet lewat deadline? Yang sudah bayar bisa tarik kembali depositnya.</p>
+<p>Kontrak testnet:<br><code>CAYRIAZHVFV3YAJCTF3BQ5JLFEAR2J4INTLE3N2PURMRLTEKRAJ6SBLY</code></p>
+<button onclick="load()">Lihat status lingkaran</button>
+<pre id="out">…</pre></div>
+<script>
+async function load(){
+  const out=document.getElementById('out'); out.textContent='Memuat dari Soroban RPC…';
+  // Read-only state via stellar lab / RPC simulate is done by scripts/demo.sh;
+  // this page links the live contract for verification.
+  out.innerHTML='Buka bukti on-chain: <a style="color:#9fd" href="https://stellar.expert/explorer/testnet/contract/CAYRIAZHVFV3YAJCTF3BQ5JLFEAR2J4INTLE3N2PURMRLTEKRAJ6SBLY" target="_blank">stellar.expert</a>';
+}
+</script></body></html>
